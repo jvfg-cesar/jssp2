@@ -1,0 +1,4 @@
+job,position,machine,duration,start_time,end_time
+job_1,0,3,1,2,3
+job_2,0,2,1,1,2
+job_3,0,1,1,0,1

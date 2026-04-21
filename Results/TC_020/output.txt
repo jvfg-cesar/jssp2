@@ -1,0 +1,4 @@
+objective function value: 1297.0
+variable values: job_1_0_1,0=1.0, job_1_0_2,1=0.0, job_1_0_3,2=0.0, job_2_0_1,0=0.0, job_2_0_2,1=0.0, job_2_0_3,2=1.0, job_3_0_1,0=0.0, job_3_0_2,1=1.0, job_3_0_3,2=0.0
+status: SUCCESS
+Tempo total de execução (segundos): 0.49

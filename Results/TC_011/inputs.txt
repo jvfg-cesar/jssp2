@@ -1,0 +1,7 @@
+Jobs:
+{'job_1': [([1], [1], 1), ([1], [1], 1), ([1], [1], 1)]}
+
+Machine_downtimes: {}
+
+Timespan:
+3
