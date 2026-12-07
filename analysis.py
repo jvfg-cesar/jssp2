@@ -1,35 +1,35 @@
 """
-analise_casos_teste.py
+analysis.py
 ======================
-Lê os resultados de TC_001 a TC_021 e gera figuras científicas prontas
-para publicação em artigo, com legendas em português do Brasil.
+Reads the results from TC_001 to TC_021 and generates scientific figures ready
+for publication, with captions in English.
 
-Cada subgráfico é salvo em um arquivo .pdf independente:
+Each subplot is saved in an independent .pdf file:
 
-    complexidade_jobs.pdf          — Número de tarefas (jobs) por TC
-    complexidade_maquinas.pdf      — Número de máquinas por TC
-    complexidade_operacoes.pdf     — Número de operações por TC
+    complexidade_jobs.pdf          — Number of jobs per TC
+    complexidade_maquinas.pdf      — Number of machines per TC
+    complexidade_operacoes.pdf     — Number of operations per TC
 
-    desempenho_makespan.pdf        — Makespan obtido vs. Timespan
-    desempenho_tempo_exec.pdf      — Tempo de execução do otimizador
-    desempenho_valor_objetivo.pdf  — Valor final da função objetivo (QUBO)
+    desempenho_makespan.pdf        — Obtained Makespan vs. Timespan
+    desempenho_tempo_exec.pdf      — Optimizer execution time
+    desempenho_valor_objetivo.pdf  — Final objective function value (QUBO)
 
-    utilizacao_taxa.pdf            — Taxa de utilização média e mínima das máquinas
-    utilizacao_ociosidade.pdf      — Tempo total ocioso das máquinas
+    utilizacao_taxa.pdf            — Average and minimum machine utilization rate
+    utilizacao_ociosidade.pdf      — Total machine idle time
 
-    correlacao_ops_tempo.pdf       — N° Operações × Tempo de Execução
-    correlacao_ops_makespan.pdf    — N° Operações × Makespan
-    correlacao_makespan_util.pdf   — Makespan × Utilização Média
-    correlacao_tempo_fval.pdf      — Tempo de Execução × Valor Objetivo
+    correlacao_ops_tempo.pdf       — No. Operations × Execution Time
+    correlacao_ops_makespan.pdf    — No. Operations × Makespan
+    correlacao_makespan_util.pdf   — Makespan × Average Utilization
+    correlacao_tempo_fval.pdf      — Execution Time × Objective Value
 
-    heatmap_metricas.pdf           — Heatmap de métricas normalizadas por TC
-    status_distribuicao.pdf        — Distribuição de status das soluções
+    heatmap_metricas.pdf           — Heatmap of normalized metrics per TC
+    status_distribuicao.pdf        — Distribution of solution statuses
 
-    tabela_resumo.csv              — Tabela completa para LaTeX/Word
+    tabela_resumo.csv              — Complete table for LaTeX/Word
 
-Uso:
-    python analise_casos_teste.py
-    python analise_casos_teste.py --root ./Results --out ./figuras_artigo
+Usage:
+    python analysis.py
+    python analysis.py --root ./Results --out ./figuras_artigo
 """
 
 import re
@@ -86,7 +86,7 @@ C_LIGHT = "#d9d9d9"
 
 
 # ═════════════════════════════════════════════════════════════
-#  1. LEITURA E EXTRAÇÃO DE DADOS
+#  1. DATA READING AND EXTRACTION
 # ═════════════════════════════════════════════════════════════
 
 
@@ -152,7 +152,7 @@ def _parse_output(tc_dir):
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        result["solver"] = "Clássico" if "classical" in fname else "QAOA"
+        result["solver"] = "Classical" if "classical" in fname else "QAOA"
 
         m = re.search(r"objective function value:\s*([-\d.eE+]+)", text)
         if m:
@@ -268,7 +268,7 @@ def coletar_dados(root):
 
 
 # ═════════════════════════════════════════════════════════════
-#  2. UTILITÁRIOS DE PLOTAGEM
+#  2. PLOTTING UTILITIES
 # ═════════════════════════════════════════════════════════════
 
 
@@ -300,7 +300,7 @@ def _sem_dados(ax):
     ax.text(
         0.5,
         0.5,
-        "Dado não disponível",
+        "Data not available",
         ha="center",
         va="center",
         transform=ax.transAxes,
@@ -311,7 +311,7 @@ def _sem_dados(ax):
 
 
 # ═════════════════════════════════════════════════════════════
-#  3. COMPLEXIDADE
+#  3. COMPLEXITY
 # ═════════════════════════════════════════════════════════════
 
 
@@ -334,8 +334,8 @@ def _plot_barras_complexidade(df, col, titulo, cmap, outdir, nome):
                 fontsize=8,
             )
     ax.set_title(titulo, fontweight="bold")
-    ax.set_xlabel("Caso de Teste")
-    ax.set_ylabel("Quantidade")
+    ax.set_xlabel("Test Case")
+    ax.set_ylabel("Quantity")
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels, rotation=50, ha="right", fontsize=8)
     ax.yaxis.set_major_locator(mticker.MaxNLocator(integer=True))
@@ -348,7 +348,7 @@ def plot_complexidade_jobs(df, outdir):
     _plot_barras_complexidade(
         df,
         "n_jobs",
-        "Número de Tarefas (Jobs) por Caso de Teste",
+        "Number of Jobs per Test Case",
         "Blues",
         outdir,
         "complexidade_jobs.pdf",
@@ -359,7 +359,7 @@ def plot_complexidade_maquinas(df, outdir):
     _plot_barras_complexidade(
         df,
         "n_machines",
-        "Número de Máquinas por Caso de Teste",
+        "Number of Machines per Test Case",
         "Oranges",
         outdir,
         "complexidade_maquinas.pdf",
@@ -370,7 +370,7 @@ def plot_complexidade_operacoes(df, outdir):
     _plot_barras_complexidade(
         df,
         "n_ops",
-        "Número de Operações por Caso de Teste",
+        "Number of Operations per Test Case",
         "Greens",
         outdir,
         "complexidade_operacoes.pdf",
@@ -378,7 +378,7 @@ def plot_complexidade_operacoes(df, outdir):
 
 
 # ═════════════════════════════════════════════════════════════
-#  4. DESEMPENHO
+#  4. PERFORMANCE
 # ═════════════════════════════════════════════════════════════
 
 
@@ -393,7 +393,7 @@ def plot_desempenho_makespan(df, outdir):
             x[mask_mk.values],
             df.loc[mask_mk, "makespan"],
             width=0.4,
-            label="Makespan obtido",
+            label="Obtained Makespan",
             color=C1,
             alpha=0.85,
             edgecolor="white",
@@ -404,15 +404,15 @@ def plot_desempenho_makespan(df, outdir):
             x[mask_ts.values] + 0.4,
             df.loc[mask_ts, "timespan"],
             width=0.4,
-            label="Timespan (limite)",
+            label="Timespan (limit)",
             color=C_GRAY,
             alpha=0.6,
             edgecolor="white",
             linewidth=0.5,
         )
-    ax.set_title("Makespan Obtido vs. Timespan por Caso de Teste", fontweight="bold")
-    ax.set_xlabel("Caso de Teste")
-    ax.set_ylabel("Unidades de Tempo")
+    ax.set_title("Obtained Makespan vs. Timespan per Test Case", fontweight="bold")
+    ax.set_xlabel("Test Case")
+    ax.set_ylabel("Time Units")
     ax.set_xticks(x + 0.2)
     ax.set_xticklabels(labels, rotation=50, ha="right", fontsize=8)
     ax.legend(loc="upper left", framealpha=0.9)
@@ -445,7 +445,7 @@ def plot_desempenho_tempo_exec(df, outdir):
             color=C4,
             linestyle="--",
             linewidth=1.5,
-            label=f"Média: {media:.1f} s",
+            label=f"Average: {media:.1f} s",
         )
         for bar, v in zip(bars, vals):
             ax.text(
@@ -464,9 +464,9 @@ def plot_desempenho_tempo_exec(df, outdir):
             ha="right",
             fontsize=8,
         )
-        ax.set_ylabel("Tempo (segundos)")
+        ax.set_ylabel("Time (seconds)")
         ax.legend(framealpha=0.9)
-    ax.set_xlabel("Caso de Teste")
+    ax.set_xlabel("Test Case")
     fig.tight_layout()
     _salvar(fig, outdir / "desempenho_tempo_exec.pdf")
 
@@ -498,22 +498,22 @@ def plot_desempenho_valor_objetivo(df, outdir):
             ha="right",
             fontsize=8,
         )
-        ax.set_ylabel("Valor Objetivo")
+        ax.set_ylabel("Objective Value")
         ax.legend(
             handles=[
-                mpatches.Patch(color=C3, label="Viável (≤ 0)"),
-                mpatches.Patch(color=C4, label="Inviável (> 0)"),
+                mpatches.Patch(color=C3, label="Feasible (≤ 0)"),
+                mpatches.Patch(color=C4, label="Infeasible (> 0)"),
             ],
             framealpha=0.9,
         )
-    ax.set_title("Valor da Função Objetivo (QUBO) por Caso de Teste", fontweight="bold")
-    ax.set_xlabel("Caso de Teste")
+    ax.set_title("Objective Function Value (QUBO) per Test Case", fontweight="bold")
+    ax.set_xlabel("Test Case")
     fig.tight_layout()
     _salvar(fig, outdir / "desempenho_valor_objetivo.pdf")
 
 
 # ═════════════════════════════════════════════════════════════
-#  5. UTILIZAÇÃO
+#  5. UTILIZATION
 # ═════════════════════════════════════════════════════════════
 
 
@@ -536,7 +536,7 @@ def plot_utilizacao_taxa(df, outdir):
             alpha=0.8,
             edgecolor="white",
             linewidth=0.5,
-            label="Utilização média (%)",
+            label="Average utilization (%)",
         )
         ax.plot(
             xm,
@@ -545,14 +545,14 @@ def plot_utilizacao_taxa(df, outdir):
             color=C4,
             markersize=5,
             linewidth=1.5,
-            label="Utilização mínima (%)",
+            label="Minimum utilization (%)",
         )
         ax.axhline(
             100,
             color=C_GRAY,
             linestyle=":",
             linewidth=1.5,
-            label="100% (capacidade total)",
+            label="100% (full capacity)",
         )
         for bar, v in zip(bars, vm):
             ax.text(
@@ -571,10 +571,10 @@ def plot_utilizacao_taxa(df, outdir):
             fontsize=8,
         )
         ax.set_ylim(0, 120)
-        ax.set_ylabel("Utilização (%)")
+        ax.set_ylabel("Utilization (%)")
         ax.legend(loc="upper right", framealpha=0.9)
-    ax.set_title("Taxa de Utilização das Máquinas por Caso de Teste", fontweight="bold")
-    ax.set_xlabel("Caso de Teste")
+    ax.set_title("Machine Utilization Rate per Test Case", fontweight="bold")
+    ax.set_xlabel("Test Case")
     fig.tight_layout()
     _salvar(fig, outdir / "utilizacao_taxa.pdf")
 
@@ -617,23 +617,23 @@ def plot_utilizacao_ociosidade(df, outdir):
             ha="right",
             fontsize=8,
         )
-        ax.set_ylabel("Tempo Ocioso (unidades)")
+        ax.set_ylabel("Idle Time (units)")
         ax.legend(
             handles=[
-                mpatches.Patch(color=C3, label="Sem ociosidade"),
-                mpatches.Patch(color=C2, label="Ociosidade moderada"),
-                mpatches.Patch(color=C4, label="Alta ociosidade"),
+                mpatches.Patch(color=C3, label="No idle time"),
+                mpatches.Patch(color=C2, label="Moderate idle time"),
+                mpatches.Patch(color=C4, label="High idle time"),
             ],
             framealpha=0.9,
         )
-    ax.set_title("Tempo Total Ocioso das Máquinas por Caso de Teste", fontweight="bold")
-    ax.set_xlabel("Caso de Teste")
+    ax.set_title("Total Machine Idle Time per Test Case", fontweight="bold")
+    ax.set_xlabel("Test Case")
     fig.tight_layout()
     _salvar(fig, outdir / "utilizacao_ociosidade.pdf")
 
 
 # ═════════════════════════════════════════════════════════════
-#  6. CORRELAÇÕES
+#  6. CORRELATIONS
 # ═════════════════════════════════════════════════════════════
 
 
@@ -671,7 +671,7 @@ def _plot_correlacao(df, cx, cy, lx, ly, titulo, outdir, nome):
             color=C4,
             linewidth=1.5,
             linestyle="--",
-            label="Tendência linear",
+            label="Linear trend",
         )
         r = float(np.corrcoef(xv, yv)[0, 1])
         ax.text(
@@ -695,9 +695,9 @@ def plot_correlacao_ops_tempo(df, outdir):
         df,
         "n_ops",
         "optimizer_time",
-        "N° de Operações",
-        "Tempo de Execução (s)",
-        "N° de Operações × Tempo de Execução",
+        "No. of Operations",
+        "Execution Time (s)",
+        "No. of Operations × Execution Time",
         outdir,
         "correlacao_ops_tempo.pdf",
     )
@@ -708,9 +708,9 @@ def plot_correlacao_ops_makespan(df, outdir):
         df,
         "n_ops",
         "makespan",
-        "N° de Operações",
-        "Makespan (unidades de tempo)",
-        "N° de Operações × Makespan",
+        "No. of Operations",
+        "Makespan (time units)",
+        "No. of Operations × Makespan",
         outdir,
         "correlacao_ops_makespan.pdf",
     )
@@ -721,9 +721,9 @@ def plot_correlacao_makespan_util(df, outdir):
         df,
         "makespan",
         "util_media",
-        "Makespan (unidades de tempo)",
-        "Utilização Média das Máquinas (%)",
-        "Makespan × Utilização Média das Máquinas",
+        "Makespan (time units)",
+        "Average Machine Utilization (%)",
+        "Makespan × Average Machine Utilization",
         outdir,
         "correlacao_makespan_util.pdf",
     )
@@ -734,27 +734,27 @@ def plot_correlacao_tempo_fval(df, outdir):
         df,
         "optimizer_time",
         "fval",
-        "Tempo de Execução (s)",
-        "Valor da Função Objetivo",
-        "Tempo de Execução × Valor da Função Objetivo",
+        "Execution Time (s)",
+        "Objective Function Value",
+        "Execution Time × Objective Function Value",
         outdir,
         "correlacao_tempo_fval.pdf",
     )
 
 
 # ═════════════════════════════════════════════════════════════
-#  7. HEATMAP E STATUS
+#  7. HEATMAP AND STATUS
 # ═════════════════════════════════════════════════════════════
 
 
 def plot_heatmap_metricas(df, outdir):
     colunas_hm = {
-        "n_ops": "N° Operações",
+        "n_ops": "No. Operations",
         "timespan": "Timespan",
         "makespan": "Makespan",
-        "optimizer_time": "Tempo Exec. (s)",
-        "util_media": "Util. Média (%)",
-        "tempo_ocioso": "Tempo Ocioso",
+        "optimizer_time": "Exec. Time (s)",
+        "util_media": "Avg. Util. (%)",
+        "tempo_ocioso": "Idle Time",
     }
     sub = df[["tc"] + list(colunas_hm.keys())].copy()
     sub = sub.set_index("tc")
@@ -787,13 +787,13 @@ def plot_heatmap_metricas(df, outdir):
                 txt, cor = "–", C_GRAY
             ax.text(j, i, txt, ha="center", va="center", fontsize=8, color=cor)
 
-    plt.colorbar(im, ax=ax, label="Valor Normalizado (0–1)", shrink=0.85, pad=0.02)
+    plt.colorbar(im, ax=ax, label="Normalized Value (0–1)", shrink=0.85, pad=0.02)
     ax.set_xticks(np.arange(-0.5, n_cols, 1), minor=True)
     ax.set_yticks(np.arange(-0.5, n_rows, 1), minor=True)
     ax.grid(which="minor", color="white", linewidth=0.8)
     ax.tick_params(which="minor", bottom=False, left=False)
     ax.set_title(
-        "Métricas por Caso de Teste\n(valores originais, escala normalizada min-max)",
+        "Metrics per Test Case\n(original values, min-max normalized scale)",
         fontweight="bold",
     )
     fig.tight_layout()
@@ -804,7 +804,7 @@ def plot_status_distribuicao(df, outdir):
     contagens = df["status"].value_counts()
     sem_dados = int(df["status"].isna().sum())
     if sem_dados > 0:
-        contagens["Sem dados"] = sem_dados
+        contagens["No data"] = sem_dados
     labels_st = contagens.index.tolist()
     valores_st = contagens.values.tolist()
     cores_st = [
@@ -814,7 +814,7 @@ def plot_status_distribuicao(df, outdir):
             else (
                 C4
                 if lb in ("INFEASIBLE", "FAILURE")
-                else C_LIGHT if lb == "Sem dados" else C_GRAY
+                else C_LIGHT if lb == "No data" else C_GRAY
             )
         )
         for lb in labels_st
@@ -845,106 +845,106 @@ def plot_status_distribuicao(df, outdir):
         framealpha=0.9,
         ncol=1,
     )
-    ax.set_title("Distribuição de Status das Soluções", fontweight="bold")
+    ax.set_title("Distribution of Solution Statuses", fontweight="bold")
     fig.tight_layout()
     _salvar(fig, outdir / "status_distribuicao.pdf")
 
 
 # ═════════════════════════════════════════════════════════════
-#  8. TABELA RESUMO
+#  8. SUMMARY TABLE
 # ═════════════════════════════════════════════════════════════
 
 
 def exportar_tabela(df, outdir):
     cols = {
-        "tc": "Caso de Teste",
+        "tc": "Test Case",
         "n_jobs": "Jobs",
-        "n_machines": "Máquinas",
-        "n_ops": "Operações",
+        "n_machines": "Machines",
+        "n_ops": "Operations",
         "timespan": "Timespan",
         "makespan": "Makespan",
-        "util_media": "Util. Média (%)",
-        "optimizer_time": "Tempo (s)",
-        "fval": "Valor Objetivo",
+        "util_media": "Avg. Util. (%)",
+        "optimizer_time": "Time (s)",
+        "fval": "Objective Value",
         "status": "Status",
         "solver": "Solver",
     }
     out = df[[c for c in cols if c in df.columns]].rename(columns=cols)
-    for col in ("Util. Média (%)", "Tempo (s)", "Valor Objetivo", "Makespan"):
+    for col in ("Avg. Util. (%)", "Time (s)", "Objective Value", "Makespan"):
         if col in out.columns:
             out[col] = out[col].apply(lambda v: f"{v:.2f}" if pd.notna(v) else "–")
     dest = outdir / "tabela_resumo.csv"
     out.to_csv(dest, index=False, encoding="utf-8-sig")
     print(f"  [✓] {dest.name}")
-    print("\n── Tabela Resumo " + "─" * 53)
+    print("\n── Summary Table " + "─" * 53)
     print(out.to_string(index=False))
     print("─" * 70 + "\n")
 
 
 # ═════════════════════════════════════════════════════════════
-#  9. PONTO DE ENTRADA
+#  9. ENTRY POINT
 # ═════════════════════════════════════════════════════════════
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Gera gráficos científicos individuais para TC_001–TC_021."
+        description="Generates individual scientific figures for TC_001–TC_021."
     )
     parser.add_argument(
         "--root",
         type=str,
         default=".",
-        help="Pasta raiz com as subpastas TC_001 a TC_021",
+        help="Root folder with subfolders TC_001 to TC_021",
     )
     parser.add_argument(
-        "--out", type=str, default=".", help="Pasta de saída para as figuras"
+        "--out", type=str, default=".", help="Output folder for figures"
     )
     args = parser.parse_args()
     root = Path(args.root).resolve()
     outdir = Path(args.out).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
 
-    print(f"\nLendo casos de teste em: {root}")
-    print(f"Salvando figuras em:     {outdir}\n")
+    print(f"\nReading test cases from: {root}")
+    print(f"Saving figures to:       {outdir}\n")
 
     df = coletar_dados(root)
     n = df["existe"].sum()
-    print(f"Casos de teste encontrados: {n}/21\n")
+    print(f"Test cases found: {n}/21\n")
 
     if n == 0:
-        print(f"AVISO: Nenhuma pasta TC_XXX encontrada em {root}")
+        print(f"WARNING: No TC_XXX folder found in {root}")
         sys.exit(1)
 
     df = df[df["existe"]].copy()
 
-    print("── Complexidade ──────────────────────────────")
+    print("── Complexity ──────────────────────────────")
     plot_complexidade_jobs(df, outdir)
     plot_complexidade_maquinas(df, outdir)
     plot_complexidade_operacoes(df, outdir)
 
-    print("── Desempenho ────────────────────────────────")
+    print("── Performance ────────────────────────────────")
     plot_desempenho_makespan(df, outdir)
     plot_desempenho_tempo_exec(df, outdir)
     plot_desempenho_valor_objetivo(df, outdir)
 
-    print("── Utilização ────────────────────────────────")
+    print("── Utilization ────────────────────────────────")
     plot_utilizacao_taxa(df, outdir)
     plot_utilizacao_ociosidade(df, outdir)
 
-    print("── Correlações ───────────────────────────────")
+    print("── Correlations ───────────────────────────────")
     plot_correlacao_ops_tempo(df, outdir)
     plot_correlacao_ops_makespan(df, outdir)
     plot_correlacao_makespan_util(df, outdir)
     plot_correlacao_tempo_fval(df, outdir)
 
-    print("── Visão Geral ───────────────────────────────")
+    print("── Overview ───────────────────────────────")
     plot_heatmap_metricas(df, outdir)
     plot_status_distribuicao(df, outdir)
 
-    print("── Tabela ────────────────────────────────────")
+    print("── Table ────────────────────────────────────")
     exportar_tabela(df, outdir)
 
-    print(f"Concluído — 14 figuras + tabela salvos em: {outdir}\n")
+    print(f"Done — 14 figures + table saved in: {outdir}\n")
 
 
 if __name__ == "__main__":
